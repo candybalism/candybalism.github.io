@@ -59,6 +59,7 @@ html:not(.ready) :is(.filters,#order,#more,#jump){display:none!important}
  .intro .nickline{max-width:100%}
  .nickline input{min-width:0}
 }
+.frame .glyph{width:110px;height:110px;position:relative;z-index:1}
 </style></head>
 <body><header><svg viewBox="0 0 40 44" width="34" fill="none" stroke="#e9c987" stroke-width="1.5"><path d="M20 2Q9 9 2 9V25Q6 35 20 42Q34 35 38 25V9Q30 9 20 2Z"/><path d="M10 15v13m20-13v13M10 21h20M20 9l2 9 6 3-6 2-2 10-2-10-6-2 6-3Z" fill="#e9c987"/></svg><b>Hogwarts ChatNPC</b><small>Эфир · x_mangal_x</small><span class="flag" id="badge">Демо</span></header>
 <main><section class="hero">
@@ -152,14 +153,15 @@ function select(x){chosen=x;highlight();update()}
 function pet(v){
  const card=el('article','card pet'),pick=el('button','pick'),frame=el('div','frame'),photo=el('img'),t=el('h3'),desc=el('p'),options=el('div','switch'),bottom=el('button','tail');
  const k=v[0].card;let x=variants.get(k)||v[0];
- photo.loading='lazy';photo.decoding='async';frame.append(photo);pick.append(frame,t);
+ photo.loading='lazy';photo.decoding='async';frame.append(photo);
+ photo.onerror=()=>{photo.hidden=true;frame.querySelector('.glyph')?.remove();frame.append(symbol(x))};pick.append(frame,t);
  bottom.append(el('span','price',rub(x.price)),el('span','mark'));
  pick.onclick=bottom.onclick=()=>select(x);
  for(let y of v){
   let a=el('button','',y.option);a.onclick=()=>{x=y;variants.set(k,y);refresh();select(x)};options.append(a)
  }
  function refresh(){
-  photo.loading='lazy';photo.src=cfg.photos[x.face];photo.alt=full(x);t.textContent=x.name;desc.textContent=x.desc;card.dataset.id=x.id;
+  frame.querySelector('.glyph')?.remove();photo.hidden=false;photo.loading='lazy';photo.src=cfg.photos[x.face];photo.alt=full(x);t.textContent=x.name;desc.textContent=x.desc;card.dataset.id=x.id;
   bottom.setAttribute('aria-label','Выбрать · '+full(x)+' · '+rub(x.price));
   for(let i=0;i<v.length;i++)options.children[i].setAttribute('aria-pressed',String(v[i]===x))
  }
